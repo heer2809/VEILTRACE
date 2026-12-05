@@ -1,0 +1,1184 @@
+{
+  "url": {
+    "task_type": "url",
+    "name": "VEILTRACE URL Phishing Classifier (GradientBoostingClassifier)",
+    "algorithm": "GradientBoostingClassifier",
+    "version_tag": "url-v1.0.0",
+    "artifact_path": "C:\\Cyber Security\\projects\\VEILTRACE\\backend\\models\\url_classifier_latest.joblib",
+    "dataset_meta": {
+      "name": "VEILTRACE Curated Public URL Corpus v1",
+      "task_type": "url",
+      "source": "OpenPhish Community Feed + Phishing.Database (MIT) + Tranco Top-1M + SpamAssassin easy_ham URLs",
+      "license_info": "OpenPhish (community research) / Phishing.Database (MIT) / Tranco (research open) / SpamAssassin (Apache)",
+      "record_count": 4400,
+      "class_distribution": {
+        "phishing": 2200,
+        "legitimate": 2200
+      },
+      "sha256_hash": "5830d479fef0f20baef238d8808ca3116836b4953428066375723f1f934b555a",
+      "collected_at": "2026-12-05T20:46:09.525453+00:00",
+      "notes": "Deduplicated by normalized URL and capped at <=2 URLs per registered domain; split by domain group to prevent leakage."
+    },
+    "params": {
+      "seed": 42,
+      "split_strategy": "StratifiedGroupKFold (grouped by registered_domain)",
+      "train_count": 2951,
+      "val_count": 717,
+      "test_count": 732,
+      "model_params": "{'ccp_alpha': 0.0, 'criterion': 'friedman_mse', 'init': None, 'learning_rate': 0.08, 'loss': 'log_loss', 'max_depth': 4, 'max_features': None, 'max_leaf_nodes': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 1, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'n_estimators': 140, 'n_iter_no_change': None, 'random_state': 42, 'subsample': 1.0, 'tol': 0.0001, 'validation_fraction': 0.1, 'verbose': 0, 'warm_start': False}"
+    },
+    "metrics": {
+      "precision": 0.9654,
+      "recall": 0.9732,
+      "f1": 0.9693,
+      "accuracy": 0.9686,
+      "roc_auc": 0.9961,
+      "pr_auc": 0.9962,
+      "confusion_matrix": [
+        [
+          346,
+          13
+        ],
+        [
+          10,
+          363
+        ]
+      ],
+      "threshold_analysis": [
+        {
+          "threshold": 0.2,
+          "precision": 0.9391,
+          "recall": 0.992,
+          "f1": 0.9648,
+          "false_positive_rate": 0.0669
+        },
+        {
+          "threshold": 0.3,
+          "precision": 0.9556,
+          "recall": 0.9812,
+          "f1": 0.9683,
+          "false_positive_rate": 0.0474
+        },
+        {
+          "threshold": 0.4,
+          "precision": 0.9605,
+          "recall": 0.9786,
+          "f1": 0.9695,
+          "false_positive_rate": 0.0418
+        },
+        {
+          "threshold": 0.5,
+          "precision": 0.9654,
+          "recall": 0.9732,
+          "f1": 0.9693,
+          "false_positive_rate": 0.0362
+        },
+        {
+          "threshold": 0.6,
+          "precision": 0.9702,
+          "recall": 0.9598,
+          "f1": 0.965,
+          "false_positive_rate": 0.0306
+        },
+        {
+          "threshold": 0.7,
+          "precision": 0.9804,
+          "recall": 0.941,
+          "f1": 0.9603,
+          "false_positive_rate": 0.0195
+        },
+        {
+          "threshold": 0.8,
+          "precision": 0.9912,
+          "recall": 0.9062,
+          "f1": 0.9468,
+          "false_positive_rate": 0.0084
+        },
+        {
+          "threshold": 0.9,
+          "precision": 0.9935,
+          "recall": 0.815,
+          "f1": 0.8954,
+          "false_positive_rate": 0.0056
+        }
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.0188
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.185
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.2306
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3056
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.4745
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.4906
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5764
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.7775
+        },
+        {
+          "fpr": 0.0028,
+          "tpr": 0.7802
+        },
+        {
+          "fpr": 0.0056,
+          "tpr": 0.8391
+        },
+        {
+          "fpr": 0.0056,
+          "tpr": 0.8767
+        },
+        {
+          "fpr": 0.0084,
+          "tpr": 0.933
+        },
+        {
+          "fpr": 0.0167,
+          "tpr": 0.933
+        },
+        {
+          "fpr": 0.0251,
+          "tpr": 0.941
+        },
+        {
+          "fpr": 0.0279,
+          "tpr": 0.9544
+        },
+        {
+          "fpr": 0.0306,
+          "tpr": 0.9598
+        },
+        {
+          "fpr": 0.0334,
+          "tpr": 0.9651
+        },
+        {
+          "fpr": 0.0362,
+          "tpr": 0.9678
+        },
+        {
+          "fpr": 0.039,
+          "tpr": 0.9759
+        },
+        {
+          "fpr": 0.0418,
+          "tpr": 0.9786
+        },
+        {
+          "fpr": 0.0474,
+          "tpr": 0.9812
+        },
+        {
+          "fpr": 0.0501,
+          "tpr": 0.9893
+        },
+        {
+          "fpr": 0.0669,
+          "tpr": 0.992
+        },
+        {
+          "fpr": 0.0696,
+          "tpr": 0.9946
+        },
+        {
+          "fpr": 0.0891,
+          "tpr": 0.9973
+        },
+        {
+          "fpr": 0.1671,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.2702,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.3148,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.3315,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.3677,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.4401,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.4847,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.493,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.5125,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.5265,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.5404,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.5682,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.5794,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.6017,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.6295,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.6518,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.6908,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7019,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7187,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.727,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7382,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7493,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7716,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.805,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8301,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8412,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8524,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9192,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9443,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9582,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 1.0,
+          "precision": 0.5096
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5291
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5765
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6026
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6227
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6487
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6721
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6946
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7159
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7416
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7707
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.797
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8234
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8516
+        },
+        {
+          "recall": 0.9973,
+          "precision": 0.8794
+        },
+        {
+          "recall": 0.9973,
+          "precision": 0.9118
+        },
+        {
+          "recall": 0.9893,
+          "precision": 0.9389
+        },
+        {
+          "recall": 0.9759,
+          "precision": 0.9655
+        },
+        {
+          "recall": 0.9464,
+          "precision": 0.9751
+        },
+        {
+          "recall": 0.9196,
+          "precision": 0.9913
+        },
+        {
+          "recall": 0.8794,
+          "precision": 0.9909
+        },
+        {
+          "recall": 0.8391,
+          "precision": 0.9937
+        },
+        {
+          "recall": 0.7989,
+          "precision": 0.9933
+        },
+        {
+          "recall": 0.7641,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.7239,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.6836,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.6434,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.6032,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.5603,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.5201,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4718,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4316,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.3914,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.3512,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.311,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.2681,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.2225,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.1796,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.1394,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.0992,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.059,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.0134,
+          "precision": 1.0
+        }
+      ],
+      "global_feature_importance": [
+        {
+          "feature": "lexical__hostname_length",
+          "importance": 0.19132
+        },
+        {
+          "feature": "lexical__url_length",
+          "importance": 0.17674
+        },
+        {
+          "feature": "char_ngram__p://w",
+          "importance": 0.09302
+        },
+        {
+          "feature": "lexical__slash_count",
+          "importance": 0.06048
+        },
+        {
+          "feature": "lexical__dot_count",
+          "importance": 0.04297
+        },
+        {
+          "feature": "lexical__hostname_entropy",
+          "importance": 0.03503
+        },
+        {
+          "feature": "char_ngram__ http",
+          "importance": 0.02442
+        },
+        {
+          "feature": "char_ngram__ ht",
+          "importance": 0.02173
+        },
+        {
+          "feature": "char_ngram__ htt",
+          "importance": 0.02107
+        },
+        {
+          "feature": "char_ngram__php",
+          "importance": 0.01936
+        },
+        {
+          "feature": "lexical__path_length",
+          "importance": 0.0187
+        },
+        {
+          "feature": "char_ngram__news",
+          "importance": 0.01705
+        },
+        {
+          "feature": "lexical__digit_ratio",
+          "importance": 0.0153
+        },
+        {
+          "feature": "char_ngram__tps",
+          "importance": 0.01292
+        },
+        {
+          "feature": "lexical__suspicious_tld_flag",
+          "importance": 0.0111
+        },
+        {
+          "feature": "char_ngram__ttps",
+          "importance": 0.01008
+        },
+        {
+          "feature": "char_ngram__http",
+          "importance": 0.0098
+        },
+        {
+          "feature": "char_ngram__ews",
+          "importance": 0.00849
+        },
+        {
+          "feature": "char_ngram__p://",
+          "importance": 0.00664
+        },
+        {
+          "feature": "char_ngram__com/ ",
+          "importance": 0.00634
+        }
+      ],
+      "error_analysis": {
+        "false_positives_sample": [
+          {
+            "sample": "https://listman.spamassassin.taint.org/mailman/listinfo/exmh-users",
+            "predicted_prob": 0.5291,
+            "true_label": "legitimate"
+          },
+          {
+            "sample": "https://listman.spamassassin.taint.org/mailman/private/exmh-workers/",
+            "predicted_prob": 0.9238,
+            "true_label": "legitimate"
+          },
+          {
+            "sample": "http://seattlepi.nwsource.com/business/90243_hartley08.shtml",
+            "predicted_prob": 0.8272,
+            "true_label": "legitimate"
+          },
+          {
+            "sample": "http://pobox.com/~gordo/",
+            "predicted_prob": 0.6836,
+            "true_label": "legitimate"
+          },
+          {
+            "sample": "http://english.pravda.ru/main/2002/10/05/37771.html",
+            "predicted_prob": 0.7237,
+            "true_label": "legitimate"
+          },
+          {
+            "sample": "http://starwars.org.pl/galeria/e2/char/anakin/t001.jpg",
+            "predicted_prob": 0.6326,
+            "true_label": "legitimate"
+          },
+          {
+            "sample": "http://english.pravda.ru/main/2002/09/13/36519.html",
+            "predicted_prob": 0.7237,
+            "true_label": "legitimate"
+          },
+          {
+            "sample": "http://tarr.uspto.gov/servlet/tarr?regser=serial&entry=78025336",
+            "predicted_prob": 0.7232,
+            "true_label": "legitimate"
+          }
+        ],
+        "false_negatives_sample": [
+          {
+            "sample": "https://whastsaqq.com/",
+            "predicted_prob": 0.075,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "http://m.1086ss.com/",
+            "predicted_prob": 0.4949,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "https://lapntab.com/secure/index.html",
+            "predicted_prob": 0.1436,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "http://cementcentr.ru/hoh/sun/excelfv/files",
+            "predicted_prob": 0.1661,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "https://frstikers.ru/auth",
+            "predicted_prob": 0.362,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "https://canceraid.org/BOA",
+            "predicted_prob": 0.2432,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "http://www.creativemanager.eu/wp-admin/css/colors/coffee/float/nbss.htm",
+            "predicted_prob": 0.2569,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "http://chase-accountupdate.com/nchase",
+            "predicted_prob": 0.4414,
+            "true_label": "phishing"
+          }
+        ]
+      },
+      "baseline_comparison": [
+        {
+          "algorithm": "LogisticRegression",
+          "precision": 0.9627,
+          "recall": 0.9678,
+          "f1": 0.9652,
+          "accuracy": 0.9645,
+          "roc_auc": 0.9954,
+          "pr_auc": 0.9956,
+          "selected": false
+        },
+        {
+          "algorithm": "RandomForestClassifier",
+          "precision": 0.9534,
+          "recall": 0.9866,
+          "f1": 0.9697,
+          "accuracy": 0.9686,
+          "roc_auc": 0.9972,
+          "pr_auc": 0.9972,
+          "selected": false
+        },
+        {
+          "algorithm": "GradientBoostingClassifier",
+          "precision": 0.9654,
+          "recall": 0.9732,
+          "f1": 0.9693,
+          "accuracy": 0.9686,
+          "roc_auc": 0.9961,
+          "pr_auc": 0.9962,
+          "selected": true
+        }
+      ],
+      "ablation_results": [
+        {
+          "experiment": "URL Lexical Features Only (23 features)",
+          "precision": 0.9049,
+          "recall": 0.7909,
+          "f1": 0.8441,
+          "roc_auc": 0.9159
+        },
+        {
+          "experiment": "URL Char N-gram TF-IDF Only",
+          "precision": 0.9573,
+          "recall": 0.9625,
+          "f1": 0.9599,
+          "roc_auc": 0.9863
+        },
+        {
+          "experiment": "Combined (Lexical + Char N-grams)",
+          "precision": 0.9627,
+          "recall": 0.9678,
+          "f1": 0.9652,
+          "roc_auc": 0.9954
+        }
+      ]
+    }
+  },
+  "email": {
+    "task_type": "email",
+    "name": "VEILTRACE Email Phishing Classifier (RandomForestClassifier)",
+    "algorithm": "RandomForestClassifier",
+    "version_tag": "email-v1.0.0",
+    "artifact_path": "C:\\Cyber Security\\projects\\VEILTRACE\\backend\\models\\email_classifier_latest.joblib",
+    "dataset_meta": {
+      "name": "VEILTRACE Curated Public Email Corpus v1",
+      "task_type": "email",
+      "source": "Jose Nazario Phishing Corpus (2023) + Apache SpamAssassin easy_ham (2003)",
+      "license_info": "Nazario Corpus (CC-BY-4.0) / SpamAssassin Public Corpus (Apache)",
+      "record_count": 1390,
+      "class_distribution": {
+        "phishing": 394,
+        "legitimate": 996
+      },
+      "sha256_hash": "24612c7b62cfd0593f1448bb313e81ded7a42421dc81e5ae70ecb8adbb008393",
+      "collected_at": "2026-12-05T20:46:18.597262+00:00",
+      "notes": "Exact-text SHA-256 deduplicated before stratified splitting. Natural ~29%/71% class imbalance addressed via balanced class weights and PR-AUC evaluation; temporal/corpus shift documented in limitations."
+    },
+    "params": {
+      "seed": 42,
+      "split_strategy": "Stratified 70/15/15 train/val/test after SHA-256 deduplication",
+      "train_count": 972,
+      "val_count": 209,
+      "test_count": 209,
+      "model_params": "{'bootstrap': True, 'ccp_alpha': 0.0, 'class_weight': 'balanced', 'criterion': 'gini', 'max_depth': 18, 'max_features': 'sqrt', 'max_leaf_nodes': None, 'max_samples': None, 'min_impurity_decrease': 0.0, 'min_samples_leaf': 2, 'min_samples_split': 2, 'min_weight_fraction_leaf': 0.0, 'monotonic_cst': None, 'n_estimators': 180, 'n_jobs': -1, 'oob_score': False, 'random_state': 42, 'verbose': 0, 'warm_start': False}"
+    },
+    "metrics": {
+      "precision": 1.0,
+      "recall": 0.9492,
+      "f1": 0.9739,
+      "accuracy": 0.9856,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          150,
+          0
+        ],
+        [
+          3,
+          56
+        ]
+      ],
+      "threshold_analysis": [
+        {
+          "threshold": 0.2,
+          "precision": 0.9077,
+          "recall": 1.0,
+          "f1": 0.9516,
+          "false_positive_rate": 0.04
+        },
+        {
+          "threshold": 0.3,
+          "precision": 0.9672,
+          "recall": 1.0,
+          "f1": 0.9833,
+          "false_positive_rate": 0.0133
+        },
+        {
+          "threshold": 0.4,
+          "precision": 1.0,
+          "recall": 0.9661,
+          "f1": 0.9828,
+          "false_positive_rate": 0.0
+        },
+        {
+          "threshold": 0.5,
+          "precision": 1.0,
+          "recall": 0.9492,
+          "f1": 0.9739,
+          "false_positive_rate": 0.0
+        },
+        {
+          "threshold": 0.6,
+          "precision": 1.0,
+          "recall": 0.9492,
+          "f1": 0.9739,
+          "false_positive_rate": 0.0
+        },
+        {
+          "threshold": 0.7,
+          "precision": 1.0,
+          "recall": 0.8983,
+          "f1": 0.9464,
+          "false_positive_rate": 0.0
+        },
+        {
+          "threshold": 0.8,
+          "precision": 1.0,
+          "recall": 0.7966,
+          "f1": 0.8868,
+          "false_positive_rate": 0.0
+        },
+        {
+          "threshold": 0.9,
+          "precision": 1.0,
+          "recall": 0.6949,
+          "f1": 0.82,
+          "false_positive_rate": 0.0
+        }
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.0169
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9661
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 1.0,
+          "precision": 0.2823
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2892
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.2965
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3041
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3122
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3207
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3296
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3391
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3491
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3598
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3711
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3831
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.396
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4097
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4245
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4403
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4574
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4758
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4958
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5175
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5413
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5673
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.596
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6277
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6629
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7024
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7468
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.7973
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.8551
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.9219
+        },
+        {
+          "recall": 1.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8983,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.8136,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.7288,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.6441,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.5593,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4746,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.3898,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.3051,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.2203,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.1356,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.0508,
+          "precision": 1.0
+        }
+      ],
+      "global_feature_importance": [
+        {
+          "feature": "feature_2509",
+          "importance": 0.09649
+        },
+        {
+          "feature": "feature_2503",
+          "importance": 0.05819
+        },
+        {
+          "feature": "feature_1476",
+          "importance": 0.03856
+        },
+        {
+          "feature": "feature_1227",
+          "importance": 0.03744
+        },
+        {
+          "feature": "feature_1475",
+          "importance": 0.03205
+        },
+        {
+          "feature": "feature_2500",
+          "importance": 0.02981
+        },
+        {
+          "feature": "feature_1228",
+          "importance": 0.02866
+        },
+        {
+          "feature": "feature_45",
+          "importance": 0.02752
+        },
+        {
+          "feature": "feature_1588",
+          "importance": 0.02735
+        },
+        {
+          "feature": "feature_1104",
+          "importance": 0.02443
+        },
+        {
+          "feature": "feature_2474",
+          "importance": 0.02172
+        },
+        {
+          "feature": "feature_51",
+          "importance": 0.01987
+        },
+        {
+          "feature": "feature_1098",
+          "importance": 0.01935
+        },
+        {
+          "feature": "feature_2476",
+          "importance": 0.01888
+        },
+        {
+          "feature": "feature_483",
+          "importance": 0.01508
+        },
+        {
+          "feature": "feature_126",
+          "importance": 0.01422
+        },
+        {
+          "feature": "feature_2504",
+          "importance": 0.01411
+        },
+        {
+          "feature": "feature_769",
+          "importance": 0.01224
+        },
+        {
+          "feature": "feature_1292",
+          "importance": 0.01195
+        },
+        {
+          "feature": "feature_2505",
+          "importance": 0.01035
+        }
+      ],
+      "error_analysis": {
+        "false_positives_sample": [],
+        "false_negatives_sample": [
+          {
+            "sample": "Your shipment is on the way",
+            "predicted_prob": 0.4974,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "IMPORT & EXPORT PERMlT",
+            "predicted_prob": 0.3891,
+            "true_label": "phishing"
+          },
+          {
+            "sample": "IMPORT & EXPORT PERMlT",
+            "predicted_prob": 0.3891,
+            "true_label": "phishing"
+          }
+        ]
+      },
+      "baseline_comparison": [
+        {
+          "algorithm": "LogisticRegression",
+          "precision": 1.0,
+          "recall": 0.9831,
+          "f1": 0.9915,
+          "accuracy": 0.9952,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "selected": false
+        },
+        {
+          "algorithm": "RandomForestClassifier",
+          "precision": 1.0,
+          "recall": 0.9492,
+          "f1": 0.9739,
+          "accuracy": 0.9856,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "selected": true
+        },
+        {
+          "algorithm": "GradientBoostingClassifier",
+          "precision": 1.0,
+          "recall": 0.9492,
+          "f1": 0.9739,
+          "accuracy": 0.9856,
+          "roc_auc": 0.9829,
+          "pr_auc": 0.9757,
+          "selected": false
+        }
+      ],
+      "ablation_results": [
+        {
+          "experiment": "Email Forensic Metadata Features Only (14 features)",
+          "precision": 1.0,
+          "recall": 0.9831,
+          "f1": 0.9915,
+          "roc_auc": 1.0
+        },
+        {
+          "experiment": "Email Subject+Body TF-IDF Only",
+          "precision": 1.0,
+          "recall": 0.9492,
+          "f1": 0.9739,
+          "roc_auc": 0.9998
+        },
+        {
+          "experiment": "Combined (Text TF-IDF + Forensic Metadata)",
+          "precision": 1.0,
+          "recall": 0.9831,
+          "f1": 0.9915,
+          "roc_auc": 1.0
+        }
+      ]
+    }
+  }
+}
