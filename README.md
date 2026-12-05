@@ -215,4 +215,4 @@ Evaluation includes precision, recall, F1-score, accuracy, confusion matrices, f
 VEILTRACE aims to bridge the gap between automated phishing detection and understandable cybersecurity intelligence by making threat analysis more transparent, interpretable, and accessible.
 
 **Project Category:** Artificial Intelligence | Cybersecurity | Phishing Detection | Explainable AI | Threat Intelligence
->>>>>>> 1dbb410fceb3ca0f0d6e120418e0bec3b24be0ec
+
