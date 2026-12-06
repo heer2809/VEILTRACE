@@ -29,6 +29,8 @@ backend/data/processed/*
 !backend/data/processed/.gitkeep
 backend/reports_output/
 backend/logs/
+Nazario_5.csv
+PhiUSIIL_Phishing_URL_Dataset.csv
 
 # OS / IDE
 .DS_Store

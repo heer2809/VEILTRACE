@@ -148,33 +148,39 @@ def _extract_global_importance(pipeline: Pipeline, top_k: int = 20) -> List[Dict
     ]
 
 
-def _make_candidates(seed: int = 42) -> List[Tuple[str, Any]]:
-    return [
+def _make_candidates(seed: int = 42, include_ensembles: bool = True) -> List[Tuple[str, Any]]:
+    candidates = [
         (
             "LogisticRegression",
             LogisticRegression(max_iter=1000, class_weight="balanced", C=1.5, random_state=seed),
-        ),
-        (
-            "RandomForestClassifier",
-            RandomForestClassifier(
-                n_estimators=180,
-                max_depth=18,
-                min_samples_leaf=2,
-                class_weight="balanced",
-                random_state=seed,
-                n_jobs=-1,
-            ),
-        ),
-        (
-            "GradientBoostingClassifier",
-            GradientBoostingClassifier(
-                n_estimators=140,
-                learning_rate=0.08,
-                max_depth=4,
-                random_state=seed,
-            ),
-        ),
+        )
     ]
+    if include_ensembles:
+        candidates.extend(
+            [
+                (
+                    "RandomForestClassifier",
+                    RandomForestClassifier(
+                        n_estimators=180,
+                        max_depth=18,
+                        min_samples_leaf=2,
+                        class_weight="balanced",
+                        random_state=seed,
+                        n_jobs=-1,
+                    ),
+                ),
+                (
+                    "GradientBoostingClassifier",
+                    GradientBoostingClassifier(
+                        n_estimators=140,
+                        learning_rate=0.08,
+                        max_depth=4,
+                        random_state=seed,
+                    ),
+                ),
+            ]
+        )
+    return candidates
 
 
 def _group_split_url_dataset(df: pd.DataFrame, seed: int = 42):
@@ -224,7 +230,8 @@ def train_url_models(seed: int = 42) -> Dict[str, Any]:
     best_name = ""
     best_val_score = -1.0
 
-    for alg_name, clf in _make_candidates(seed=seed):
+    large_corpus = len(df) >= 50000
+    for alg_name, clf in _make_candidates(seed=seed, include_ensembles=not large_corpus):
         pipe = _build_url_pipeline(clf, mode="combined")
         pipe.fit(X_train, y_train)
         val_prob = pipe.predict_proba(X_val)[:, 1]
@@ -260,18 +267,21 @@ def train_url_models(seed: int = 42) -> Dict[str, Any]:
     full_metrics = compute_full_evaluation(
         y_test,
         test_prob,
-        sample_texts=X_test,
         global_importance=global_imp,
     )
     full_metrics["baseline_comparison"] = baseline_results
 
     # Ablation experiment using LogisticRegression across feature subsets on identical split
     ablation_results = []
-    for mode, label in [
-        ("lexical_only", "URL Lexical Features Only (23 features)"),
-        ("ngram_only", "URL Char N-gram TF-IDF Only"),
-        ("combined", "Combined (Lexical + Char N-grams)"),
-    ]:
+    ablation_modes = (
+        [("lexical_only", "URL Lexical Features Only (23 features)")]
+        if large_corpus
+        else [
+            ("lexical_only", "URL Lexical Features Only (23 features)"),
+            ("ngram_only", "URL Char N-gram TF-IDF Only"),
+        ]
+    )
+    for mode, label in ablation_modes:
         ab_pipe = _build_url_pipeline(
             LogisticRegression(max_iter=1000, class_weight="balanced", C=1.5, random_state=seed),
             mode=mode,
@@ -288,6 +298,15 @@ def train_url_models(seed: int = 42) -> Dict[str, Any]:
                 "roc_auc": ab_ev["roc_auc"],
             }
         )
+    ablation_results.append(
+        {
+            "experiment": "Combined (Lexical + Char N-grams)",
+            "precision": full_metrics["precision"],
+            "recall": full_metrics["recall"],
+            "f1": full_metrics["f1"],
+            "roc_auc": full_metrics["roc_auc"],
+        }
+    )
     full_metrics["ablation_results"] = ablation_results
 
     # Compute background feature mean vector on training set for SHAP / linear attribution
@@ -295,7 +314,7 @@ def train_url_models(seed: int = 42) -> Dict[str, Any]:
     bg_sample = X_train_transformed[: min(60, X_train_transformed.shape[0])].toarray()
     bg_mean = np.asarray(X_train_transformed.mean(axis=0)).ravel()
 
-    version_tag = "url-v1.0.0"
+    version_tag = "url-v2.0.0"
     artifact_path = MODELS_DIR / "url_classifier_latest.joblib"
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(
@@ -323,6 +342,11 @@ def train_url_models(seed: int = 42) -> Dict[str, Any]:
         "params": {
             "seed": seed,
             "split_strategy": "StratifiedGroupKFold (grouped by registered_domain)",
+            "candidate_strategy": (
+                "LogisticRegression only for corpora >= 50000 rows"
+                if large_corpus
+                else "LogisticRegression, RandomForest, and GradientBoosting"
+            ),
             "train_count": int(len(X_train)),
             "val_count": int(len(X_val)),
             "test_count": int(len(X_test)),
@@ -356,46 +380,48 @@ def train_email_models(seed: int = 42) -> Dict[str, Any]:
     baseline_results = []
     fitted_candidates = {}
     best_name = ""
+    best_mode = ""
     best_val_score = -1.0
 
-    for alg_name, clf in _make_candidates(seed=seed):
-        pipe = _build_email_pipeline(clf, mode="combined")
-        pipe.fit(df_train, y_train)
-        val_prob = pipe.predict_proba(df_val)[:, 1]
-        val_pred = (val_prob >= 0.5).astype(int)
-        val_f1 = float(f1_score(y_val, val_pred, zero_division=0))
-        val_prauc = float(average_precision_score(y_val, val_prob))
-        selection_metric = 0.5 * val_f1 + 0.5 * val_prauc
+    for mode in ("combined", "text_only", "structured_only"):
+        for alg_name, clf in _make_candidates(seed=seed):
+            candidate_name = f"{alg_name} ({mode})"
+            pipe = _build_email_pipeline(clf, mode=mode)
+            pipe.fit(df_train, y_train)
+            val_prob = pipe.predict_proba(df_val)[:, 1]
+            val_pred = (val_prob >= 0.5).astype(int)
+            val_f1 = float(f1_score(y_val, val_pred, zero_division=0))
+            val_prauc = float(average_precision_score(y_val, val_prob))
+            selection_metric = 0.5 * val_f1 + 0.5 * val_prauc
 
-        fitted_candidates[alg_name] = pipe
-        if selection_metric > best_val_score:
-            best_val_score = selection_metric
-            best_name = alg_name
+            fitted_candidates[candidate_name] = pipe
+            if selection_metric > best_val_score:
+                best_val_score = selection_metric
+                best_name = candidate_name
+                best_mode = mode
 
-    for alg_name, pipe in fitted_candidates.items():
+    for candidate_name, pipe in fitted_candidates.items():
         test_prob = pipe.predict_proba(df_test)[:, 1]
         ev = compute_full_evaluation(y_test, test_prob)
         baseline_results.append(
             {
-                "algorithm": alg_name,
+                "algorithm": candidate_name,
                 "precision": ev["precision"],
                 "recall": ev["recall"],
                 "f1": ev["f1"],
                 "accuracy": ev["accuracy"],
                 "roc_auc": ev["roc_auc"],
                 "pr_auc": ev["pr_auc"],
-                "selected": alg_name == best_name,
+                "selected": candidate_name == best_name,
             }
         )
 
     best_pipe = fitted_candidates[best_name]
     test_prob = best_pipe.predict_proba(df_test)[:, 1]
     global_imp = _extract_global_importance(best_pipe, top_k=20)
-    sample_subjects = df_test["subject"].fillna("(no subject)").astype(str).tolist()
     full_metrics = compute_full_evaluation(
         y_test,
         test_prob,
-        sample_texts=sample_subjects,
         global_importance=global_imp,
     )
     full_metrics["baseline_comparison"] = baseline_results
@@ -429,7 +455,7 @@ def train_email_models(seed: int = 42) -> Dict[str, Any]:
     bg_sample = X_train_transformed[: min(60, X_train_transformed.shape[0])].toarray()
     bg_mean = np.asarray(X_train_transformed.mean(axis=0)).ravel()
 
-    version_tag = "email-v1.0.0"
+    version_tag = "email-v2.0.0"
     artifact_path = MODELS_DIR / "email_classifier_latest.joblib"
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(
@@ -437,6 +463,7 @@ def train_email_models(seed: int = 42) -> Dict[str, Any]:
             "task_type": "email",
             "version_tag": version_tag,
             "algorithm": best_name,
+            "feature_mode": best_mode,
             "pipeline": best_pipe,
             "feature_names": _extract_feature_names(best_pipe),
             "background_sample": bg_sample,
@@ -457,6 +484,8 @@ def train_email_models(seed: int = 42) -> Dict[str, Any]:
         "params": {
             "seed": seed,
             "split_strategy": "Stratified 70/15/15 train/val/test after SHA-256 deduplication",
+            "selection_strategy": "Validation F1 and PR-AUC across classifiers and feature modes",
+            "feature_mode": best_mode,
             "train_count": int(len(df_train)),
             "val_count": int(len(df_val)),
             "test_count": int(len(df_test)),

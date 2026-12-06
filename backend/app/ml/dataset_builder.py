@@ -20,7 +20,7 @@ from typing import Dict, List, Tuple
 import httpx
 import pandas as pd
 
-from app.core.config import PROCESSED_DATA_DIR, RAW_DATA_DIR
+from app.core.config import BASE_DIR, PROCESSED_DATA_DIR, RAW_DATA_DIR
 from app.core.logging import logger
 from app.email_analysis.parser import EMAIL_STRUCTURED_FEATURE_NAMES, parse_email_bytes_or_text
 from app.url_analysis.parser import parse_url_safely
@@ -46,6 +46,9 @@ _BENIGN_PATHS = [
     "/contact",
 ]
 
+_USER_URL_DATASET = BASE_DIR.parent / "PhiUSIIL_Phishing_URL_Dataset.csv"
+_USER_EMAIL_DATASET = BASE_DIR.parent / "Nazario_5.csv"
+
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -57,6 +60,173 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _read_binary_labels(df: pd.DataFrame) -> pd.Series:
+    labels = pd.to_numeric(df["label"], errors="raise")
+    if labels.isna().any() or set(labels.unique()) != {0, 1}:
+        raise ValueError("Dataset must contain both non-empty binary labels 0 and 1.")
+    return labels.astype("int8")
+
+
+def _build_user_url_dataset(source_path: Path) -> dict:
+    """Convert the user-provided PhiUSIIL URL CSV to VEILTRACE's raw-URL schema."""
+    df = pd.read_csv(source_path, usecols=["URL", "label"], dtype={"URL": "string"})
+    labels = _read_binary_labels(df)
+    if df["URL"].isna().any() or df["URL"].str.strip().eq("").any():
+        raise ValueError(f"{source_path.name} contains empty URL values.")
+
+    records = []
+    rejected_overlong = 0
+    for row_number, (url, source_label) in enumerate(zip(df["URL"], labels), start=2):
+        try:
+            parsed = parse_url_safely(str(url))
+        except ValueError as exc:
+            if "exceeds maximum allowed length" in str(exc):
+                rejected_overlong += 1
+                continue
+            raise ValueError(f"Invalid URL at row {row_number} of {source_path.name}: {exc}") from exc
+        records.append(
+            {
+                "url": parsed.normalized_url,
+                "registered_domain": parsed.registered_domain,
+                # PhiUSIIL uses 1 for legitimate and 0 for phishing.
+                "label": 1 - int(source_label),
+                "source": source_path.name,
+            }
+        )
+    if not records or len({record["label"] for record in records}) != 2:
+        raise ValueError(f"{source_path.name} must contain usable URLs from both classes.")
+
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    csv_path = PROCESSED_DATA_DIR / "url_dataset.csv"
+    url_df = pd.DataFrame(records)
+    url_df.to_csv(csv_path, index=False)
+    meta = {
+        "name": "VEILTRACE User-Provided URL Corpus",
+        "task_type": "url",
+        "source": source_path.name,
+        "license_info": "Not declared in the source file; verify dataset terms before redistribution.",
+        "input_record_count": int(len(df)),
+        "record_count": int(len(url_df)),
+        "rejected_record_count": rejected_overlong,
+        "class_distribution": {
+            "phishing": int((url_df["label"] == 1).sum()),
+            "legitimate": int((url_df["label"] == 0).sum()),
+        },
+        "sha256_hash": _sha256_file(csv_path),
+        "source_sha256_hash": _sha256_file(source_path),
+        "collected_at": datetime.now(timezone.utc).isoformat(),
+        "notes": (
+            "Original labels are inverted during import (source 0=phishing, 1=legitimate) "
+            "to match VEILTRACE's 0=legitimate, 1=phishing convention. URLs are parsed "
+            "offline; evaluation splits are grouped by registered domain. Records exceeding "
+            f"the parser's 4096-character limit were excluded: {rejected_overlong}."
+        ),
+    }
+    if rejected_overlong:
+        logger.warning(
+            "Excluded %s overlong URLs from %s due to the parser's 4096-character limit.",
+            rejected_overlong,
+            source_path.name,
+        )
+    (PROCESSED_DATA_DIR / "url_dataset_meta.json").write_text(
+        json.dumps(meta, indent=2), encoding="utf-8"
+    )
+    return meta
+
+
+def _header_value(value: object) -> str:
+    return re.sub(r"[\r\n]+", " ", str(value or "")).strip()
+
+
+def _build_user_email_dataset(source_path: Path) -> dict:
+    """Parse user-provided email rows through the same safe feature extractor as inference."""
+    columns = ["sender", "receiver", "date", "subject", "body", "label", "urls"]
+    df = pd.read_csv(source_path, usecols=columns, dtype={"label": "string"})
+    labels = _read_binary_labels(df)
+    records = []
+    seen_text: Dict[str, int] = {}
+    for row_number, (_, row) in enumerate(df.iterrows(), start=2):
+        values = {name: "" if pd.isna(row[name]) else str(row[name]) for name in columns if name != "label"}
+        body = values["body"]
+        if values["urls"].strip():
+            body = f"{body}\nExtracted links: {values['urls']}".strip()
+        raw_email = (
+            f"From: {_header_value(values['sender'])}\n"
+            f"To: {_header_value(values['receiver'])}\n"
+            f"Date: {_header_value(values['date'])}\n"
+            f"Subject: {_header_value(values['subject'])}\n\n"
+            f"{body}"
+        )
+        try:
+            parsed = parse_email_bytes_or_text(raw_email)
+        except ValueError as exc:
+            raise ValueError(f"Invalid email at row {row_number} of {source_path.name}: {exc}") from exc
+
+        text_norm = re.sub(r"\s+", " ", parsed.combined_ml_text.strip().lower())
+        if not text_norm:
+            continue
+        digest = _sha256_bytes(text_norm.encode("utf-8", errors="ignore"))
+        label = int(labels.iloc[row_number - 2])
+        previous_label = seen_text.get(digest)
+        if previous_label is not None:
+            if previous_label != label:
+                raise ValueError(
+                    f"Conflicting labels for duplicate email text at row {row_number} "
+                    f"of {source_path.name}."
+                )
+            continue
+        seen_text[digest] = label
+
+        record = {
+            "content_hash": digest,
+            "subject": parsed.subject[:200],
+            "from_domain": parsed.from_domain,
+            "combined_text": parsed.combined_ml_text[:8000],
+            "label": label,
+            "source": source_path.name,
+        }
+        record.update(parsed.features)
+        records.append(record)
+
+    if not records or len({record["label"] for record in records}) != 2:
+        raise ValueError(f"{source_path.name} must contain usable examples from both classes.")
+
+    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    csv_path = PROCESSED_DATA_DIR / "email_dataset.csv"
+    email_df = pd.DataFrame(records)
+    email_df.to_csv(csv_path, index=False)
+    meta = {
+        "name": "VEILTRACE User-Provided Email Corpus",
+        "task_type": "email",
+        "source": source_path.name,
+        "license_info": "Not declared in the source file; verify dataset terms before redistribution.",
+        "record_count": int(len(email_df)),
+        "class_distribution": {
+            "phishing": int((email_df["label"] == 1).sum()),
+            "legitimate": int((email_df["label"] == 0).sum()),
+        },
+        "sha256_hash": _sha256_file(csv_path),
+        "source_sha256_hash": _sha256_file(source_path),
+        "collected_at": datetime.now(timezone.utc).isoformat(),
+        "notes": (
+            "Source labels are retained (0=legitimate, 1=phishing). Duplicate normalized "
+            "subject/body text is removed; email features are extracted with VEILTRACE's "
+            "offline-safe parser. Evaluation uses stratified holdout splits."
+        ),
+    }
+    (PROCESSED_DATA_DIR / "email_dataset_meta.json").write_text(
+        json.dumps(meta, indent=2), encoding="utf-8"
+    )
+    return meta
+
+
+def _build_user_provided_datasets() -> Dict[str, dict]:
+    return {
+        "url": _build_user_url_dataset(_USER_URL_DATASET),
+        "email": _build_user_email_dataset(_USER_EMAIL_DATASET),
+    }
 
 
 def _download_if_missing(url: str, dest: Path, timeout: float = 45.0) -> Path:
@@ -128,6 +298,16 @@ def build_datasets(seed: int = 42) -> Dict[str, dict]:
     Download public licensed datasets, deduplicate, extract schema-compliant datasets,
     and write provenance metadata cards to backend/data/processed/.
     """
+    provided_sources = [_USER_URL_DATASET, _USER_EMAIL_DATASET]
+    if any(path.exists() for path in provided_sources):
+        missing = [path.name for path in provided_sources if not path.is_file()]
+        if missing:
+            raise FileNotFoundError(
+                "Both user-provided datasets are required when either is present; "
+                f"missing: {', '.join(missing)}"
+            )
+        return _build_user_provided_datasets()
+
     RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)

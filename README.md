@@ -1,6 +1,6 @@
-# VEILTRACE 🔍
-### Verifiable Email & Internet Link Intelligence
-**Uncover Deception. Trace Digital Threats. Explain Every Decision.**
+# VEILTRACE — Verifiable Email & Internet Link Intelligence
+
+> **Uncover deception. Trace digital threats. Explain every decision.**
 
 VEILTRACE is an AI-powered phishing intelligence and cybersecurity investigation platform designed to identify, analyse, and explain suspicious emails and URLs. It combines machine learning, explainable AI, email forensics, and URL intelligence to help users understand potential phishing threats through evidence-based analysis.
 
@@ -96,11 +96,11 @@ copy ..\.env.example ..\.env
 
 ### 2. Reproducible Dataset Preparation & ML Training
 ```powershell
-# From repository root (downloads licensed public corpora & builds deduplicated CSVs)
+# From repository root (uses the two local CSVs below when both are present; otherwise downloads fallback corpora)
 $env:PYTHONPATH="backend"
 backend\.venv\Scripts\python.exe -m app.ml.dataset_builder
 
-# Train baselines, run ablations, evaluate on held-out splits, and register models in SQLite
+# Train/evaluate both phishing classifiers and register model/data provenance in SQLite
 backend\.venv\Scripts\python.exe -m app.ml.train
 ```
 
@@ -124,13 +124,16 @@ Open `http://localhost:5173` in your browser (API docs available at `http://127.
 ## Datasets & Reproducible Model Evaluation
 
 All datasets are documented with source, license, SHA-256 checksum, and split methodology in [research_notes/dataset_cards.md](research_notes/dataset_cards.md) and [research_notes/methodology.md](research_notes/methodology.md).
+When both `PhiUSIIL_Phishing_URL_Dataset.csv` and `Nazario_5.csv` are present in the repository root, dataset preparation uses them locally and does not download fallback corpora. The import records source-file hashes, rejects invalid labels/URLs, normalizes labels and email features, and writes canonical processed data under `backend/data/processed/`. The source files are user-provided; confirm their redistribution terms before sharing them.
 
 ### Observed Held-Out Evaluation Results (Seed = `42`)
 
 | Task | Selected Model | Split Strategy | Precision | Recall | F1 | ROC-AUC | PR-AUC |
 |---|---|---|---:|---:|---:|---:|---:|
-| **URL Classification** (`n=4,400`, test `n=732`) | `GradientBoostingClassifier` | `StratifiedGroupKFold` by `registered_domain` | 0.9654 | 0.9732 | 0.9693 | 0.9961 | 0.9962 |
-| **Email Classification** (`n=1,390`, test `n=209`) | `RandomForestClassifier` | Stratified 70/15/15 after SHA-256 deduplication | 1.0000 | 0.9492 | 0.9739 | 1.0000 | 1.0000 |
+| **URL Classification** (`n=235,791`, test `n=37,577`) | `LogisticRegression` (lexical + character n-grams) | `StratifiedGroupKFold` by `registered_domain` | 0.9996 | 0.9937 | 0.9966 | 0.9989 | 0.9990 |
+| **Email Classification** (`n=3,053`, test `n=458`) | `LogisticRegression` (subject/body TF-IDF) | Stratified 70/15/15 after deduplication | 0.9957 | 0.9828 | 0.9892 | 0.9995 | 0.9995 |
+
+These are results on held-out portions of the supplied datasets, not a guarantee of production performance. Validate against independent, preferably time-separated data before operational use.
 
 Full baseline comparisons, feature-group ablation experiments, and threshold sweeps are recorded in [research_notes/experiment_log.md](research_notes/experiment_log.md).
 
@@ -194,7 +197,6 @@ Planned future work:
 - Incorporate a contemporary, consented/licensed benign email corpus to reduce temporal shift against 2003 `easy_ham`.
 - Add PostgreSQL Alembic migrations for multi-analyst deployment.
 - Add calibrated probability reliability curves (Platt scaling / isotonic calibration) in the Research & Evaluation view.
-=======
 
 ## Research & Evaluation
 
@@ -207,5 +209,3 @@ Evaluation includes precision, recall, F1-score, accuracy, confusion matrices, f
 VEILTRACE aims to bridge the gap between automated phishing detection and understandable cybersecurity intelligence by making threat analysis more transparent, interpretable, and accessible.
 
 **Project Category:** Artificial Intelligence | Cybersecurity | Phishing Detection | Explainable AI | Threat Intelligence
-
-
