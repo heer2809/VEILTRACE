@@ -117,6 +117,12 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
+If the backend is listening on a non-default port, set its proxy target before starting Vite:
+```powershell
+$env:VITE_API_PROXY_TARGET="http://127.0.0.1:8001"
+npm --prefix frontend run dev -- --port 5174
+```
+
 Open `http://localhost:5173` in your browser (API docs available at `http://127.0.0.1:8000/docs`).
 
 ---
